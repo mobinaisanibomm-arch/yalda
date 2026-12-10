@@ -1,0 +1,561 @@
+:root {
+  --bg-dark: #120609;
+  --bg-card: rgba(255, 255, 255, 0.06);
+  --pomegranate: #c81d25;
+  --watermelon: #2a9d8f;
+  --gold: #f4a261;
+  --text: #fff8f0;
+  --border: rgba(255, 255, 255, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "B Nazanin", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #2b0912, var(--bg-dark) 70%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* اعمال فونت روی دکمه‌ها و فیلدهای ورودی */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero,
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.subtitle {
+  opacity: 0.85;
+  margin-bottom: 1.5rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tab-btn {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+  background: var(--pomegranate);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.container {
+  max-width: 760px;
+  margin: 1.5rem auto 3rem;
+  padding: 0 1rem;
+}
+
+.tab-panel {
+  display: none;
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.75rem;
+  text-align: center;
+}
+
+.tab-panel.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, var(--pomegranate), #8e1118);
+  color: #fff;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin: 0.8rem 0;
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.1);
+  transform: scale(1.02);
+}
+
+/* شمارش معکوس */
+.timer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(70px, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.time-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 0.5rem;
+}
+
+.time-box span {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* فال حافظ */
+.fal-card {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border-right: 4px solid var(--gold);
+  text-align: right;
+}
+
+.poem {
+  white-space: pre-line;
+  font-family: inherit;
+  line-height: 2;
+  margin: 0.75rem 0;
+  color: #ffe8c2;
+}
+
+.meaning {
+  color: #b7e4c7;
+  line-height: 1.7;
+}
+
+/* بازی */
+.game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.game-area {
+  position: relative;
+  height: 320px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px dashed var(--gold);
+  overflow: hidden;
+}
+
+.falling-item {
+  position: absolute;
+  top: -40px;
+  font-size: 2rem;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s;
+}
+
+.falling-item:active {
+  transform: scale(1.3);
+}
+
+/* گردونه */
+.wheel-wrapper {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 1rem auto;
+}
+
+.pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  color: var(--gold);
+  font-size: 1.5rem;
+}
+
+.wheel-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 5px solid var(--gold);
+  background: conic-gradient(
+    var(--pomegranate) 0deg 90deg,
+    var(--watermelon) 90deg 180deg,
+    #7209b7 180deg 270deg,
+    #d97706 270deg 360deg
+  );
+  transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+
+.result-text {
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin-top: 0.5rem;
+  min-height: 1.6em;
+}
+
+/* کارت تبریک */
+.card-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.card-controls input,
+.card-controls select {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-controls select {
+  cursor: pointer;
+}
+
+.card-controls input:hover,
+.card-controls input:focus,
+.card-controls select:hover,
+.card-controls select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.18);
+}
+
+.card-controls select option {
+  background-color: #1c080b;
+  color: var(--text);
+}
+
+.greeting-card {
+  margin-top: 1rem;
+  padding: 2rem 1.5rem;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(200, 29, 37, 0.25),
+    rgba(42, 157, 143, 0.2)
+  );
+  border: 1px solid var(--gold);
+  line-height: 1.9;
+}
+
+/* تنظیمات نمایش در تبلت و موبایل */
+@media (max-width: 768px) {
+  .hero {
+    padding: 1.5rem 0.75rem 0.75rem;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .tabs {
+    gap: 0.4rem;
+  }
+
+  .tab-btn {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 0.75rem;
+  }
+
+  .tab-panel {
+    padding: 1.2rem 0.9rem;
+  }
+
+  .game-hud {
+    justify-content: center;
+    gap: 0.8rem;
+  }
+
+  .card-controls input,
+  .card-controls select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+
+  .hero h1 {
+    font-size: 1.7rem;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .tab-btn {
+    width: 100%;
+    padding: 0.65rem 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  .container {
+    margin-top: 1rem;
+    padding: 0 0.6rem;
+  }
+
+  .tab-panel {
+    padding: 1rem 0.7rem;
+    border-radius: 15px;
+  }
+
+  .tab-panel h2 {
+    font-size: 1.2rem;
+  }
+
+  .timer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .time-box {
+    padding: 0.8rem 0.4rem;
+  }
+
+  .time-box span {
+    font-size: 1.5rem;
+  }
+
+  .game-hud {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  .game-hud .primary-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .game-area {
+    height: 300px;
+    width: 100%;
+  }
+
+  .wheel-wrapper {
+    width: min(220px, 75vw);
+    height: min(220px, 75vw);
+  }
+
+  .card-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-controls input,
+  .card-controls select,
+  .card-controls button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .greeting-card {
+    padding: 1.2rem 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .poem {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .primary-btn {
+    max-width: 100%;
+  }
+}
+
+/* جلوگیری از بیرون‌زدگی افقی در موبایل */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .hero,
+  .container,
+  .tab-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .tabs {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tab-btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .tab-panel,
+  .game-hud,
+  .card-controls,
+  .greeting-card {
+    min-width: 0;
+  }
+
+  .game-hud > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .timer-grid {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-area {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .wheel-wrapper {
+    max-width: 100%;
+  }
+
+  .card-controls input,
+  .card-controls select,
+  .card-controls button {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .greeting-card {
+    overflow-wrap: anywhere;
+  }
+}
+
+html,
+body {
+  overscroll-behavior-x: none;
+}
+
+#timer-display {
+  direction: ltr;
+}
+
+.time-box {
+  direction: rtl;
+}
+/* .card-controls select {
+  cursor: pointer;
+  color-scheme: dark;
+} */
+
+/* استایل منوی انتخاب پیام یلدا */
+#card-message-select {
+  background-color: #2b0912;
+  color: #fff8f0;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  color-scheme: dark;
+  transition: all 0.2s ease;
+}
+
+#card-message-select:hover,
+#card-message-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.2);
+}
+
+/* گزینه‌های داخل منو */
+#card-message-select option {
+  background-color: #2b0912;
+  color: #fff8f0;
+  padding: 12px;
+}
+
+#card-message-select option:checked {
+  background-color: #c81d25;
+  color: white;
+}

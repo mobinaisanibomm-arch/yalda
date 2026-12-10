@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>شب یلدا</title>
+    <link rel="icon" href="pomegranate (1).png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="hero">
+      <h1>یلدایتان مبارک</h1>
+      <p class="subtitle">بلندترین شب سال، آغاز روشنایی و دورهمی</p>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="countdown">شمارش معکوس</button>
+        <button class="tab-btn" data-tab="hafez">فال حافظ</button>
+        <button class="tab-btn" data-tab="game">بازی انار و هندوانه</button>
+        <button class="tab-btn" data-tab="wheel">گردونه شانس</button>
+        <button class="tab-btn" data-tab="card">کارت تبریک</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- ۱. شمارش معکوس -->
+      <section id="countdown" class="tab-panel active">
+        <h2>شمارش معکوس تا شب یلدا</h2>
+        <div class="timer-grid" id="timer-display">
+          <div class="time-box">
+            <span id="days">00</span><small>روز</small>
+          </div>
+          <div class="time-box">
+            <span id="hours">00</span><small>ساعت</small>
+          </div>
+          <div class="time-box">
+            <span id="minutes">00</span><small>دقیقه</small>
+          </div>
+          <div class="time-box">
+            <span id="seconds">00</span><small>ثانیه</small>
+          </div>
+        </div>
+        <p id="yalda-message" class="celebration-msg"></p>
+      </section>
+
+      <!-- ۲. فال حافظ -->
+      <section id="hafez" class="tab-panel">
+        <h2>نیت کنید و فال بگیرید</h2>
+        <button id="draw-fal-btn" class="primary-btn">
+          باز کردن دیوان حافظ
+        </button>
+        <article class="fal-card" id="fal-result">
+          <h3 id="fal-title"></h3>
+          <pre id="fal-poem" class="poem"></pre>
+          <p id="fal-meaning" class="meaning"></p>
+        </article>
+      </section>
+
+      <!-- ۳. بازی انار و هندوانه -->
+      <section id="game" class="tab-panel">
+        <h2>بازی شکار انار و هندوانه</h2>
+        <div class="game-hud">
+          <span>امتیاز: <strong id="score">0</strong></span>
+          <span>بهترین امتیاز: <strong id="best-score">0</strong></span>
+          <span>زمان باقی‌مانده: <strong id="game-time">20</strong>s</span>
+          <button id="start-game-btn" class="primary-btn">شروع بازی</button>
+        </div>
+        <div id="game-area" class="game-area"></div>
+      </section>
+
+      <!-- ۴. گردونه شانس -->
+      <section id="wheel" class="tab-panel">
+        <h2>گردونه شانس دورهمی</h2>
+        <div class="wheel-wrapper">
+          <div class="pointer">▼</div>
+          <div id="wheel-disc" class="wheel-disc"></div>
+        </div>
+        <button id="spin-btn" class="primary-btn">بچرخان!</button>
+        <p id="wheel-result" class="result-text"></p>
+      </section>
+
+      <!-- ۵. کارت تبریک -->
+      <section id="card" class="tab-panel">
+        <h2>کارت تبریک اختصاصی یلدا</h2>
+        <div class="card-controls">
+          <input type="text" id="recipient-name" placeholder="نام مخاطب" />
+          <input type="text" id="sender-name" placeholder="نام شما" />
+          <select id="card-message-select">
+            <option
+              value="امیدوارم امشب و تک‌تک روزهای سال، پر از مهر، سلامتی و لبخند باشد. یلدایتان مبارک!"
+            >
+              پیام صمیمی و پرمهر
+            </option>
+            <option
+              value="در بلندترین شب سال، روشنایی دل و آرامش همراه همیشگی لحظه‌هایتان باد. شب یلدا مبارک!"
+            >
+              پیام شاعرانه و آرام
+            </option>
+            <option
+              value="یلدایتان پر از خنده‌های از ته دل، دورهمی‌های گرم و خبرهای خوش باشد!"
+            >
+              پیام شاد و دورهمی
+            </option>
+          </select>
+          <button type="button" id="update-card-btn" class="primary-btn">
+            به‌روزرسانی کارت
+          </button>
+          <button type="button" id="copy-card-btn" class="primary-btn">
+            کپی متن کارت
+          </button>
+        </div>
+
+        <div class="greeting-card" id="greeting-preview">
+          <p class="to-line">برای <strong id="out-to">دوست عزیز</strong>،</p>
+          <p class="body-line" id="out-body">
+            امیدوارم امشب و تک‌تک روزهای سال، پر از مهر، سلامتی و لبخند باشد.
+            یلدایتان مبارک!
+          </p>
+          <p class="from-line">
+            با مهر، <strong id="out-from">همراه شما</strong>
+          </p>
+        </div>
+        <p id="copy-status" class="result-text"></p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
