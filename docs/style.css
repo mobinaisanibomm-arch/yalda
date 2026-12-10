@@ -252,9 +252,8 @@ textarea {
 /* کارت تبریک */
 .card-controls {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.65rem;
   margin: 1rem 0;
 }
 
@@ -286,6 +285,47 @@ textarea {
 .card-controls select option {
   background-color: #1c080b;
   color: var(--text);
+}
+
+/* ردیف منوی پیام + دکمه‌ها */
+.card-message-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.card-message-row select {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.card-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--gold);
+}
+
+.card-action-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .greeting-card {
@@ -357,8 +397,9 @@ textarea {
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
+    gap: 0.4rem;
   }
 
   .tab-btn {
@@ -421,9 +462,42 @@ textarea {
     align-items: stretch;
   }
 
+  /* در موبایل: منو کنار دو دکمه آیکونی بدون متن */
+  .card-message-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .card-message-row select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .card-actions {
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .card-action-btn .btn-label {
+    display: none;
+  }
+
+  .card-action-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .card-action-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
   .card-controls input,
-  .card-controls select,
-  .card-controls button {
+  .card-controls select {
     width: 100%;
     min-width: 0;
   }
@@ -522,10 +596,6 @@ body {
 .time-box {
   direction: rtl;
 }
-/* .card-controls select {
-  cursor: pointer;
-  color-scheme: dark;
-} */
 
 /* استایل منوی انتخاب پیام یلدا */
 #card-message-select {
@@ -558,4 +628,72 @@ body {
 #card-message-select option:checked {
   background-color: #c81d25;
   color: white;
+}
+
+/* نمایش منوی اصلی در سه ستون */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.tab-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.3rem;
+}
+
+/* جمع‌وجور کردن بازی و گردونه در موبایل */
+@media (max-width: 480px) {
+  /* بخش بازی */
+  #game {
+    padding: 10px 8px;
+  }
+
+  #game .game-hud {
+    gap: 5px;
+    margin: 8px 0;
+  }
+
+  #game .game-area {
+    height: 190px;
+  }
+
+  /* بخش گردونه */
+  #wheel {
+    padding: 10px 8px;
+  }
+
+  #wheel .wheel-wrapper {
+    width: 170px;
+    height: 170px;
+    margin: 8px auto;
+  }
+
+  #wheel .primary-btn {
+    margin: 5px 0;
+  }
+
+  #wheel .result-text {
+    margin-top: 4px;
+  }
+}
+/*فاصله دادن فلش و متن داخل منوی انتخاب پیام */
+#card-message-select {
+  padding-right: 1rem;
+  padding-left: 2.1rem;
+}
+
+@media (max-width: 480px) {
+  .card-message-row {
+    gap: 0.65rem;
+  }
+
+  #card-message-select {
+    padding-right: 0.75rem;
+    padding-left: 1.85rem;
+  }
 }

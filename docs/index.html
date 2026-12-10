@@ -17,7 +17,7 @@
       <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="countdown">شمارش معکوس</button>
         <button class="tab-btn" data-tab="hafez">فال حافظ</button>
-        <button class="tab-btn" data-tab="game">بازی انار و هندوانه</button>
+        <button class="tab-btn" data-tab="game">بازی</button>
         <button class="tab-btn" data-tab="wheel">گردونه شانس</button>
         <button class="tab-btn" data-tab="card">کارت تبریک</button>
       </nav>
@@ -86,33 +86,63 @@
         <div class="card-controls">
           <input type="text" id="recipient-name" placeholder="نام مخاطب" />
           <input type="text" id="sender-name" placeholder="نام شما" />
-          <select id="card-message-select">
-            <option
-              value="امیدوارم امشب و تک‌تک روزهای سال، پر از مهر، سلامتی و لبخند باشد. یلدایتان مبارک!"
-            >
-              پیام صمیمی و پرمهر
-            </option>
-            <option
-              value="در بلندترین شب سال، روشنایی دل و آرامش همراه همیشگی لحظه‌هایتان باد. شب یلدا مبارک!"
-            >
-              پیام شاعرانه و آرام
-            </option>
-            <option
-              value="یلدایتان پر از خنده‌های از ته دل، دورهمی‌های گرم و خبرهای خوش باشد!"
-            >
-              پیام شاد و دورهمی
-            </option>
-          </select>
-          <button type="button" id="update-card-btn" class="primary-btn">
-            به‌روزرسانی کارت
-          </button>
-          <button type="button" id="copy-card-btn" class="primary-btn">
-            کپی متن کارت
-          </button>
+
+          <div class="card-message-row">
+            <select id="card-message-select">
+              <option
+                value="امیدوارم امشب و تک‌تک روزهای سال، پر از مهر، سلامتی و لبخند باشد. یلدایتان مبارک!"
+              >
+                پیام صمیمی و پرمهر
+              </option>
+              <option
+                value="در بلندترین شب سال، روشنایی دل و آرامش همراه همیشگی لحظه‌هایتان باد. شب یلدا مبارک!"
+              >
+                پیام شاعرانه و آرام
+              </option>
+              <option
+                value="یلدایتان پر از خنده‌های از ته دل، دورهمی‌های گرم و خبرهای خوش باشد!"
+              >
+                پیام شاد و دورهمی
+              </option>
+            </select>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                id="update-card-btn"
+                class="primary-btn card-action-btn"
+                title="به‌روزرسانی کارت"
+                aria-label="به‌روزرسانی کارت"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"
+                  />
+                </svg>
+                <span class="btn-label">به‌روزرسانی کارت</span>
+              </button>
+
+              <button
+                type="button"
+                id="copy-card-btn"
+                class="primary-btn card-action-btn"
+                title="کپی متن کارت"
+                aria-label="کپی متن کارت"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2" />
+                  <path
+                    d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"
+                  />
+                </svg>
+                <span class="btn-label">کپی متن کارت</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="greeting-card" id="greeting-preview">
-          <p class="to-line">برای <strong id="out-to">دوست عزیز</strong>،</p>
+          <p class="to-line"><strong id="out-to"> دوست عزیزم</strong>،</p>
           <p class="body-line" id="out-body">
             امیدوارم امشب و تک‌تک روزهای سال، پر از مهر، سلامتی و لبخند باشد.
             یلدایتان مبارک!
