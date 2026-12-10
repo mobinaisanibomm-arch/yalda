@@ -282,16 +282,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ۲. شمارش معکوس شب یلدا (نسخه اصلی)
-  function getNextYaldaDate() {
-    const now = new Date();
-    let targetYear = now.getFullYear();
-    let yalda = new Date(targetYear, 11, 21, 20, 0, 0);
-    if (now.getTime() > yalda.getTime()) {
-      yalda = new Date(targetYear + 1, 11, 21, 20, 0, 0);
-    }
-    return yalda;
-  }
-
   const yaldaTarget = new Date("2026-12-21T16:30:00Z");
 
   function updateCountdown() {
@@ -329,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  // ۳. فال حافظ از API گنجور (بدون hard-code در JS)
+  // ۳. فال حافظ از API گنجور
   const drawFalBtn = document.getElementById("draw-fal-btn");
   const falTitleEl = document.getElementById("fal-title");
   const falPoemEl = document.getElementById("fal-poem");
@@ -338,7 +328,6 @@ document.addEventListener("DOMContentLoaded", () => {
   async function fetchFalFromGanjoor() {
     if (!falTitleEl || !falPoemEl || !falMeaningEl) return;
 
-    // غیرفعال کردن دکمه هنگام دریافت فال
     drawFalBtn.disabled = true;
 
     falTitleEl.textContent = "";
@@ -361,7 +350,6 @@ document.addEventListener("DOMContentLoaded", () => {
       console.log("خطا در دریافت فال:", error);
       falMeaningEl.textContent = "دریافت فال با مشکل مواجه شد.";
     } finally {
-      // فعال کردن دوباره دکمه
       drawFalBtn.disabled = false;
     }
   }
@@ -394,6 +382,27 @@ document.addEventListener("DOMContentLoaded", () => {
     return wrap;
   }
 
+  function spawnBurstEffect(centerX, centerY, isWatermelon) {
+    if (!gameArea) return;
+    const palette = isWatermelon
+      ? ["#2a9d8f", "#ff4d5a", "#e9c46a", "#ffffff"]
+      : ["#ff4d5a", "#f4a261", "#ffd166", "#ffffff"];
+
+    for (let i = 0; i < 8; i++) {
+      const spark = document.createElement("span");
+      spark.className = "burst-spark";
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+      const dist = 20 + Math.random() * 18;
+      spark.style.left = `${centerX}px`;
+      spark.style.top = `${centerY}px`;
+      spark.style.backgroundColor = palette[i % palette.length];
+      spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+      spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+      gameArea.appendChild(spark);
+      setTimeout(() => spark.remove(), 350);
+    }
+  }
+
   if (gameArea && scoreEl && gameTimeEl && startGameBtn) {
     let score = 0;
     let bestScore = Number(localStorage.getItem("yaldaBestScore") || 0);
@@ -406,6 +415,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let clockTimer = null;
     let rafId = null;
 
+    function setStartButtonHidden(hidden) {
+      startGameBtn.hidden = hidden;
+      startGameBtn.style.display = hidden ? "none" : "";
+    }
+
     function stopGame() {
       isPlaying = false;
       clearInterval(spawnTimer);
@@ -416,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       items.forEach((item) => item.el.remove());
       items = [];
+      setStartButtonHidden(false);
     }
 
     function spawnFruit() {
@@ -428,7 +443,8 @@ document.addEventListener("DOMContentLoaded", () => {
       el.type = "button";
       el.style.position = "absolute";
       el.style.top = "-46px";
-      el.style.left = `${Math.random() * Math.max(0, width - 48)}px`;
+      const leftPx = Math.random() * Math.max(0, width - 48);
+      el.style.left = `${leftPx}px`;
       el.style.background = "none";
       el.style.border = "none";
       el.style.cursor = "pointer";
@@ -444,31 +460,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const item = {
         el,
+        x: leftPx + 19,
         y: -46,
         speed: 2.3 + Math.random() * 2.4,
         points: isWatermelon ? 15 : 10,
+        caught: false,
       };
 
-      // el.addEventListener("click", () => {
-      //   if (!isPlaying) return;
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (!isPlaying || item.caught) return;
+        item.caught = true;
 
-      el.addEventListener("click", () => {
-        // console.log("Fruit clicked!");
-        // console.log("isPlaying:", isPlaying);
-
-        if (!isPlaying) return;
         playSound("pop");
         score += item.points;
         scoreEl.textContent = String(score);
-        // console.log("New score:", score);
-        // console.log("Score element:", scoreEl);
+
         if (score > bestScore) {
           bestScore = score;
           if (bestScoreEl) bestScoreEl.textContent = String(bestScore);
           localStorage.setItem("yaldaBestScore", String(bestScore));
         }
-        el.remove();
+
         items = items.filter((i) => i !== item);
+        spawnBurstEffect(item.x, item.y + 19, isWatermelon);
+        el.classList.add("fruit-burst");
+        setTimeout(() => el.remove(), 290);
       });
 
       gameArea.appendChild(el);
@@ -481,6 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const nextItems = [];
 
       for (const item of items) {
+        if (item.caught) continue;
         item.y += item.speed;
         item.el.style.top = `${item.y}px`;
         if (item.y < height) {
@@ -501,7 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
       scoreEl.textContent = "0";
       gameTimeEl.textContent = "20";
       gameArea.innerHTML = "";
-      startGameBtn.disabled = true;
+      setStartButtonHidden(true);
 
       spawnFruit();
       spawnTimer = setInterval(spawnFruit, 620);
@@ -513,7 +531,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (timeLeft <= 0) {
           const finalScore = score;
           stopGame();
-          startGameBtn.disabled = false;
           gameArea.innerHTML = `
               <div style="
               height:100%;
@@ -521,18 +538,18 @@ document.addEventListener("DOMContentLoaded", () => {
               flex-direction:column;
               align-items:center;
               justify-content:center;
-             gap:1rem;
+              gap:0.75rem;
              ">
-              <h3 style="color:#f4a261;font-size:1.5rem;">
+              <h3 style="color:#f4a261;font-size:1.4rem;">
                 بازی تموم شد! 🍉
               </h3>
 
-              <p style="font-size:1.2rem;">
+              <p style="font-size:1.15rem;">
                 امتیاز شما:
                 <strong>${finalScore}</strong>
               </p>
 
-               <p style="color:#b7e4c7;">
+               <p style="color:#b7e4c7;font-size:0.95rem;">
                برای بازی دوباره، دکمه شروع بازی رو بزنید.
                 </p>
                </div>
@@ -564,7 +581,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       playSound("spin");
 
-      // چرخش حداقل دو دور کامل + زاویه تصادفی
       const extraDeg = Math.floor(Math.random() * 360);
       currentRotation += 720 + extraDeg;
 
@@ -573,7 +589,6 @@ document.addEventListener("DOMContentLoaded", () => {
         disc.style.transform = `rotate(${currentRotation}deg)`;
       }
 
-      // زاویه بخشِ قرارگرفته زیر اشاره‌گر بالا (0deg)
       const normalizedDeg = (360 - (currentRotation % 360) + 360) % 360;
       const segmentAngle = 360 / prizes.length;
       const idx = Math.floor(normalizedDeg / segmentAngle) % prizes.length;

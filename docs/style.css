@@ -14,12 +14,19 @@
   padding: 0;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
 body {
   font-family: "B Nazanin", system-ui, -apple-system, sans-serif;
   background: radial-gradient(circle at top, #2b0912, var(--bg-dark) 70%);
   color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
+  min-height: 100dvh;
   position: relative;
 }
 
@@ -60,18 +67,23 @@ textarea {
   margin-bottom: 1.5rem;
 }
 
+/* نمایش منوی اصلی در سه ستون */
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
 }
 
 .tab-btn {
+  width: 100%;
+  min-width: 0;
   background: var(--bg-card);
   color: var(--text);
   border: 1px solid var(--border);
-  padding: 0.6rem 1.1rem;
+  padding: 0.6rem 0.4rem;
   border-radius: 999px;
   cursor: pointer;
   transition: 0.25s ease;
@@ -134,18 +146,23 @@ textarea {
 }
 
 /* شمارش معکوس */
+#timer-display {
+  direction: ltr;
+}
+
+.time-box {
+  direction: rtl;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 0.5rem;
+}
+
 .timer-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(70px, 1fr));
   gap: 0.75rem;
   margin: 1.5rem 0;
-}
-
-.time-box {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1rem 0.5rem;
 }
 
 .time-box span {
@@ -195,19 +212,49 @@ textarea {
   background: rgba(0, 0, 0, 0.4);
   border: 1px dashed var(--gold);
   overflow: hidden;
-}
-
-.falling-item {
-  position: absolute;
-  top: -40px;
-  font-size: 2rem;
-  cursor: pointer;
+  touch-action: manipulation;
   user-select: none;
-  transition: transform 0.1s;
 }
 
-.falling-item:active {
-  transform: scale(1.3);
+/* افکت ترکیدن و محو شدن انار و هندوانه */
+@keyframes fruitBurst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: translate3d(0, -10px, 0) scale(1.75);
+    opacity: 0;
+    filter: brightness(2);
+  }
+}
+
+.fruit-burst {
+  animation: fruitBurst 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes sparkPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+      scale(1.2);
+    opacity: 0;
+  }
+}
+
+.burst-spark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  animation: sparkPop 0.34s ease-out forwards;
 }
 
 /* گردونه */
@@ -282,9 +329,36 @@ textarea {
   box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.18);
 }
 
-.card-controls select option {
-  background-color: #1c080b;
-  color: var(--text);
+/* استایل منوی انتخاب پیام یلدا */
+#card-message-select {
+  background-color: #2b0912;
+  color: #fff8f0;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 0.7rem 2.1rem 0.7rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  color-scheme: dark;
+  transition: all 0.2s ease;
+}
+
+#card-message-select:hover,
+#card-message-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.2);
+}
+
+#card-message-select option {
+  background-color: #2b0912;
+  color: #fff8f0;
+  padding: 12px;
+}
+
+#card-message-select option:checked {
+  background-color: #c81d25;
+  color: #ffffff;
 }
 
 /* ردیف منوی پیام + دکمه‌ها */
@@ -339,6 +413,7 @@ textarea {
   );
   border: 1px solid var(--gold);
   line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 /* تنظیمات نمایش در تبلت و موبایل */
@@ -356,7 +431,7 @@ textarea {
   }
 
   .tab-btn {
-    padding: 0.55rem 0.85rem;
+    padding: 0.55rem 0.65rem;
     font-size: 0.85rem;
   }
 
@@ -380,6 +455,25 @@ textarea {
     min-width: 0;
     width: 100%;
   }
+
+  /* شمارش معکوس ۴تایی افقی در حالت گوشی */
+  .timer-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .time-box {
+    padding: 0.65rem 0.25rem;
+    min-width: 0;
+  }
+
+  .time-box span {
+    font-size: 1.25rem;
+  }
+
+  .time-box small {
+    font-size: 0.75rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -395,15 +489,7 @@ textarea {
     font-size: 0.85rem;
   }
 
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    gap: 0.4rem;
-  }
-
   .tab-btn {
-    width: 100%;
     padding: 0.65rem 0.35rem;
     font-size: 0.78rem;
   }
@@ -422,57 +508,86 @@ textarea {
     font-size: 1.2rem;
   }
 
+  /* شمارش معکوس ۴تایی در صفحه‌های کوچک */
   .timer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
   }
 
   .time-box {
-    padding: 0.8rem 0.4rem;
+    padding: 0.55rem 0.15rem;
+    border-radius: 10px;
   }
 
   .time-box span {
-    font-size: 1.5rem;
+    font-size: 1.05rem;
   }
 
-  .game-hud {
+  .time-box small {
+    font-size: 0.7rem;
+  }
+
+  /* بخش بازی */
+  #game {
+    padding: 10px 8px;
+  }
+
+  #game .game-hud {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     text-align: center;
     font-size: 0.85rem;
+    gap: 5px;
+    margin: 8px 0;
   }
 
-  .game-hud .primary-btn {
+  #game .game-hud .primary-btn {
     grid-column: 1 / -1;
     width: 100%;
   }
 
-  .game-area {
-    height: 300px;
+  #game .game-area {
+    height: 190px;
     width: 100%;
   }
 
-  .wheel-wrapper {
-    width: min(220px, 75vw);
-    height: min(220px, 75vw);
+  /* بخش گردونه */
+  #wheel {
+    padding: 10px 8px;
   }
 
+  #wheel .wheel-wrapper {
+    width: 170px;
+    height: 170px;
+    margin: 8px auto;
+  }
+
+  #wheel .primary-btn {
+    margin: 5px 0;
+  }
+
+  #wheel .result-text {
+    margin-top: 4px;
+  }
+
+  /* کارت تبریک در موبایل: منو کنار دو دکمه آیکونی */
   .card-controls {
     flex-direction: column;
     align-items: stretch;
   }
 
-  /* در موبایل: منو کنار دو دکمه آیکونی بدون متن */
   .card-message-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.65rem;
   }
 
-  .card-message-row select {
+  .card-message-row select,
+  #card-message-select {
     width: 100%;
     min-width: 0;
+    padding: 0.7rem 1.85rem 0.7rem 0.75rem;
   }
 
   .card-actions {
@@ -496,15 +611,8 @@ textarea {
     height: 19px;
   }
 
-  .card-controls input,
-  .card-controls select {
-    width: 100%;
-    min-width: 0;
-  }
-
   .greeting-card {
     padding: 1.2rem 0.8rem;
-    overflow-wrap: anywhere;
   }
 
   .poem {
@@ -514,186 +622,5 @@ textarea {
 
   .primary-btn {
     max-width: 100%;
-  }
-}
-
-/* جلوگیری از بیرون‌زدگی افقی در موبایل */
-html,
-body {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-@media (max-width: 768px) {
-  .hero,
-  .container,
-  .tab-panel {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .tabs {
-    width: 100%;
-    max-width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .tab-btn {
-    max-width: 100%;
-    white-space: normal;
-  }
-
-  .tab-panel,
-  .game-hud,
-  .card-controls,
-  .greeting-card {
-    min-width: 0;
-  }
-
-  .game-hud > * {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .timer-grid {
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .game-area {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .wheel-wrapper {
-    max-width: 100%;
-  }
-
-  .card-controls input,
-  .card-controls select,
-  .card-controls button {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .greeting-card {
-    overflow-wrap: anywhere;
-  }
-}
-
-html,
-body {
-  overscroll-behavior-x: none;
-}
-
-#timer-display {
-  direction: ltr;
-}
-
-.time-box {
-  direction: rtl;
-}
-
-/* استایل منوی انتخاب پیام یلدا */
-#card-message-select {
-  background-color: #2b0912;
-  color: #fff8f0;
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-  padding: 0.7rem 1rem;
-  font-family: inherit;
-  font-size: 1rem;
-  cursor: pointer;
-  outline: none;
-  color-scheme: dark;
-  transition: all 0.2s ease;
-}
-
-#card-message-select:hover,
-#card-message-select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.2);
-}
-
-/* گزینه‌های داخل منو */
-#card-message-select option {
-  background-color: #2b0912;
-  color: #fff8f0;
-  padding: 12px;
-}
-
-#card-message-select option:checked {
-  background-color: #c81d25;
-  color: white;
-}
-
-/* نمایش منوی اصلی در سه ستون */
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-
-.tab-btn {
-  width: 100%;
-  min-width: 0;
-  padding: 0.6rem 0.3rem;
-}
-
-/* جمع‌وجور کردن بازی و گردونه در موبایل */
-@media (max-width: 480px) {
-  /* بخش بازی */
-  #game {
-    padding: 10px 8px;
-  }
-
-  #game .game-hud {
-    gap: 5px;
-    margin: 8px 0;
-  }
-
-  #game .game-area {
-    height: 190px;
-  }
-
-  /* بخش گردونه */
-  #wheel {
-    padding: 10px 8px;
-  }
-
-  #wheel .wheel-wrapper {
-    width: 170px;
-    height: 170px;
-    margin: 8px auto;
-  }
-
-  #wheel .primary-btn {
-    margin: 5px 0;
-  }
-
-  #wheel .result-text {
-    margin-top: 4px;
-  }
-}
-/*فاصله دادن فلش و متن داخل منوی انتخاب پیام */
-#card-message-select {
-  padding-right: 1rem;
-  padding-left: 2.1rem;
-}
-
-@media (max-width: 480px) {
-  .card-message-row {
-    gap: 0.65rem;
-  }
-
-  #card-message-select {
-    padding-right: 0.75rem;
-    padding-left: 1.85rem;
   }
 }
