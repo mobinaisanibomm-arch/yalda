@@ -17,20 +17,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // ۸. افکت صدای داخلی با Web Audio API (شامل دست‌زدن و هلهله جشن)
+  // ۲. افکت صدا
   let audioCtx = null;
   let userHasInteracted = false;
 
   function ensureAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
     if (!AudioContextClass) return null;
 
     if (!audioCtx) {
       audioCtx = new AudioContextClass();
     }
+
     if (audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
     }
+
     return audioCtx;
   }
 
@@ -42,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("pointerdown", markUserInteraction, {
     passive: true,
   });
+
   window.addEventListener("keydown", markUserInteraction, {
     passive: true,
   });
@@ -51,9 +55,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const length = Math.max(1, Math.floor(sampleRate * durationSec));
     const buffer = ctx.createBuffer(1, length, sampleRate);
     const data = buffer.getChannelData(0);
+
     for (let i = 0; i < length; i++) {
       data[i] = Math.random() * 2 - 1;
     }
+
     return buffer;
   }
 
@@ -82,10 +88,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function playCheerAndApplause(ctx, now) {
     let cursor = now;
     const totalClaps = 26;
+
     for (let i = 0; i < totalClaps; i++) {
       const jitter = (Math.random() - 0.5) * 0.035;
       const step = 0.065 + Math.random() * 0.045;
       const amp = 0.16 + Math.random() * 0.14;
+
       playClapBurst(ctx, Math.max(now, cursor + jitter), amp);
       cursor += step;
     }
@@ -114,6 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cheerNoise.stop(now + 1.82);
 
     const notes = [523.25, 659.25, 783.99, 1046.5];
+
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -127,6 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       osc.connect(gain);
       gain.connect(ctx.destination);
+
       osc.start(startAt);
       osc.stop(startAt + 0.36);
     });
@@ -134,6 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function playSound(type = "pop", forceAfterGesture = false) {
     if (!userHasInteracted && !forceAfterGesture) return;
+
     const ctxNow = ensureAudioContext();
     if (!ctxNow || ctxNow.state === "suspended") return;
 
@@ -142,6 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (type === "pop") {
       const osc = ctxNow.createOscillator();
       const gain = ctxNow.createGain();
+
       osc.type = "sine";
       osc.frequency.setValueAtTime(520, now);
       osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
@@ -151,11 +163,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       osc.connect(gain);
       gain.connect(ctxNow.destination);
+
       osc.start(now);
       osc.stop(now + 0.1);
     } else if (type === "spin") {
       const osc = ctxNow.createOscillator();
       const gain = ctxNow.createGain();
+
       osc.type = "triangle";
       osc.frequency.setValueAtTime(240, now);
       osc.frequency.linearRampToValueAtTime(420, now + 0.25);
@@ -165,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       osc.connect(gain);
       gain.connect(ctxNow.destination);
+
       osc.start(now);
       osc.stop(now + 0.28);
     } else if (type === "celebrate") {
@@ -172,21 +187,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ۷. افکت دانه‌های برف و ذرات جشن پایان شمارش روی bg-canvas
+  // ۳. افکت برف و جشن
   const bgCanvas = document.getElementById("bg-canvas");
   const ctx = bgCanvas ? bgCanvas.getContext("2d") : null;
+
   let snowflakes = [];
   let celebrationParticles = [];
   let celebrationTriggered = false;
 
   function resizeCanvas() {
     if (!bgCanvas) return;
+
     bgCanvas.width = window.innerWidth;
     bgCanvas.height = window.innerHeight;
   }
 
   function createSnowflakes(count = 55) {
     if (!bgCanvas) return;
+
     snowflakes = Array.from({ length: count }, () => ({
       x: Math.random() * bgCanvas.width,
       y: Math.random() * bgCanvas.height,
@@ -199,16 +217,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function triggerYaldaCelebration() {
     if (!bgCanvas || celebrationTriggered) return;
+
     celebrationTriggered = true;
     playSound("celebrate");
 
     const colors = ["#ff4d5a", "#f4a261", "#ffd166", "#ffffff", "#e63946"];
+
     const centerX = bgCanvas.width / 2;
     const centerY = bgCanvas.height / 2.4;
 
     celebrationParticles = Array.from({ length: 110 }, () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = 2 + Math.random() * 6.5;
+
       return {
         x: centerX + (-80 + Math.random() * 160),
         y: centerY + (-40 + Math.random() * 80),
@@ -226,6 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderBackground() {
     if (!bgCanvas || !ctx) return;
+
     ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
 
     for (const flake of snowflakes) {
@@ -241,12 +263,14 @@ document.addEventListener("DOMContentLoaded", () => {
         flake.y = -flake.r;
         flake.x = Math.random() * bgCanvas.width;
       }
+
       if (flake.x > bgCanvas.width) flake.x = 0;
       if (flake.x < 0) flake.x = bgCanvas.width;
     }
 
     if (celebrationParticles.length > 0) {
       const nextParticles = [];
+
       for (const p of celebrationParticles) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.alpha);
@@ -267,6 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
           nextParticles.push(p);
         }
       }
+
       celebrationParticles = nextParticles;
     }
 
@@ -276,21 +301,24 @@ document.addEventListener("DOMContentLoaded", () => {
   resizeCanvas();
   createSnowflakes();
   renderBackground();
+
   window.addEventListener("resize", () => {
     resizeCanvas();
     createSnowflakes();
   });
 
-  // ۲. شمارش معکوس شب یلدا (نسخه اصلی)
+  // ۴. شمارش معکوس شب یلدا
   const yaldaTarget = new Date("2026-12-21T16:30:00Z");
 
   function updateCountdown() {
     const diff = yaldaTarget.getTime() - Date.now();
+
     const daysEl = document.getElementById("days");
     const hoursEl = document.getElementById("hours");
     const minutesEl = document.getElementById("minutes");
     const secondsEl = document.getElementById("seconds");
     const msgEl = document.getElementById("yalda-message");
+
     if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
 
     if (diff <= 0) {
@@ -299,34 +327,44 @@ document.addEventListener("DOMContentLoaded", () => {
         minutesEl.textContent =
         secondsEl.textContent =
           "00";
-      if (msgEl) msgEl.textContent = "شب یلدا از راه رسید! یلدایتان مبارک";
+
+      if (msgEl) {
+        msgEl.textContent = "شب یلدا از راه رسید! یلدایتان مبارک";
+      }
+
       triggerYaldaCelebration();
       return;
     }
 
     const totalSec = Math.floor(diff / 1000);
+
     daysEl.textContent = String(Math.floor(totalSec / 86400)).padStart(2, "0");
+
     hoursEl.textContent = String(
       Math.floor((totalSec % 86400) / 3600)
     ).padStart(2, "0");
+
     minutesEl.textContent = String(Math.floor((totalSec % 3600) / 60)).padStart(
       2,
       "0"
     );
+
     secondsEl.textContent = String(totalSec % 60).padStart(2, "0");
   }
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  // ۳. فال حافظ از API گنجور
+  // ۵. فال حافظ
   const drawFalBtn = document.getElementById("draw-fal-btn");
   const falTitleEl = document.getElementById("fal-title");
   const falPoemEl = document.getElementById("fal-poem");
   const falMeaningEl = document.getElementById("fal-meaning");
 
   async function fetchFalFromGanjoor() {
-    if (!falTitleEl || !falPoemEl || !falMeaningEl) return;
+    if (!falTitleEl || !falPoemEl || !falMeaningEl || !drawFalBtn) {
+      return;
+    }
 
     drawFalBtn.disabled = true;
 
@@ -353,11 +391,12 @@ document.addEventListener("DOMContentLoaded", () => {
       drawFalBtn.disabled = false;
     }
   }
+
   if (drawFalBtn) {
     drawFalBtn.addEventListener("click", fetchFalFromGanjoor);
   }
 
-  // ۴. بازی شکار انار و هندوانه (فقط انار و هندوانه، بدون سیب)
+  // ۶. بازی شکار انار و هندوانه
   const gameArea = document.getElementById("game-area");
   const scoreEl = document.getElementById("score");
   const bestScoreEl = document.getElementById("best-score");
@@ -366,6 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function createPomegranateBadge() {
     const wrap = document.createElement("span");
+
     wrap.style.display = "inline-flex";
     wrap.style.alignItems = "center";
     wrap.style.justifyContent = "center";
@@ -379,11 +419,13 @@ document.addEventListener("DOMContentLoaded", () => {
     wrap.style.fontSize = "1rem";
     wrap.style.color = "#ffe8d6";
     wrap.textContent = "❖";
+
     return wrap;
   }
 
   function spawnBurstEffect(centerX, centerY, isWatermelon) {
     if (!gameArea) return;
+
     const palette = isWatermelon
       ? ["#2a9d8f", "#ff4d5a", "#e9c46a", "#ffffff"]
       : ["#ff4d5a", "#f4a261", "#ffd166", "#ffffff"];
@@ -391,14 +433,20 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let i = 0; i < 8; i++) {
       const spark = document.createElement("span");
       spark.className = "burst-spark";
+
       const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+
       const dist = 20 + Math.random() * 18;
+
       spark.style.left = `${centerX}px`;
       spark.style.top = `${centerY}px`;
       spark.style.backgroundColor = palette[i % palette.length];
+
       spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
       spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+
       gameArea.appendChild(spark);
+
       setTimeout(() => spark.remove(), 350);
     }
   }
@@ -406,7 +454,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (gameArea && scoreEl && gameTimeEl && startGameBtn) {
     let score = 0;
     let bestScore = Number(localStorage.getItem("yaldaBestScore") || 0);
-    if (bestScoreEl) bestScoreEl.textContent = String(bestScore);
+
+    if (bestScoreEl) {
+      bestScoreEl.textContent = String(bestScore);
+    }
 
     let timeLeft = 20;
     let isPlaying = false;
@@ -422,28 +473,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function stopGame() {
       isPlaying = false;
+
       clearInterval(spawnTimer);
       clearInterval(clockTimer);
+
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+
       items.forEach((item) => item.el.remove());
       items = [];
+
       setStartButtonHidden(false);
     }
 
     function spawnFruit() {
       if (!isPlaying) return;
+
       const width = gameArea.clientWidth;
       if (width <= 0) return;
 
+      // ۱۸ درصد احتمال ظاهر شدن آیتم منفی
+      const isBad = Math.random() < 0.18;
+
+      if (isBad) {
+        const warning = document.getElementById("game-warning");
+
+        if (warning) {
+          warning.textContent = "⚠️ مراقب لیمو باش! امتیاز کم می‌کنه.";
+          warning.classList.add("show");
+
+          setTimeout(() => {
+            warning.classList.remove("show");
+          }, 2000);
+        }
+      }
+
+      // انتخاب انار یا هندوانه
       const isWatermelon = Math.random() > 0.5;
+
       const el = document.createElement("button");
       el.type = "button";
       el.style.position = "absolute";
       el.style.top = "-46px";
+
       const leftPx = Math.random() * Math.max(0, width - 48);
+
       el.style.left = `${leftPx}px`;
       el.style.background = "none";
       el.style.border = "none";
@@ -451,40 +527,58 @@ document.addEventListener("DOMContentLoaded", () => {
       el.style.padding = "0";
       el.style.lineHeight = "1";
 
-      if (isWatermelon) {
+      if (isBad) {
+        el.style.fontSize = "2.15rem";
+        el.textContent = "🍋";
+      } else if (isWatermelon) {
         el.style.fontSize = "2.15rem";
         el.textContent = "🍉";
       } else {
         el.appendChild(createPomegranateBadge());
       }
 
+      // با هر ۵ امتیاز، سرعت بیشتر می‌شود
+      const difficultyLevel = Math.floor(score / 5);
+
       const item = {
         el,
         x: leftPx + 19,
         y: -46,
         speed: 2.3 + Math.random() * 2.4,
-        points: isWatermelon ? 15 : 10,
+        points: isBad ? -5 : isWatermelon ? 15 : 10,
         caught: false,
       };
 
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+
         if (!isPlaying || item.caught) return;
+
         item.caught = true;
 
         playSound("pop");
-        score += item.points;
+
+        // امتیاز از صفر پایین‌تر نمی‌رود
+        score = Math.max(0, score + item.points);
+
         scoreEl.textContent = String(score);
 
         if (score > bestScore) {
           bestScore = score;
-          if (bestScoreEl) bestScoreEl.textContent = String(bestScore);
+
+          if (bestScoreEl) {
+            bestScoreEl.textContent = String(bestScore);
+          }
+
           localStorage.setItem("yaldaBestScore", String(bestScore));
         }
 
         items = items.filter((i) => i !== item);
-        spawnBurstEffect(item.x, item.y + 19, isWatermelon);
+
+        spawnBurstEffect(item.x, item.y + 19, isWatermelon && !isBad);
+
         el.classList.add("fruit-burst");
+
         setTimeout(() => el.remove(), 290);
       });
 
@@ -494,52 +588,64 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function loopFruits() {
       if (!isPlaying) return;
+
       const height = gameArea.clientHeight;
       const nextItems = [];
 
       for (const item of items) {
         if (item.caught) continue;
+
         item.y += item.speed;
         item.el.style.top = `${item.y}px`;
+
         if (item.y < height) {
           nextItems.push(item);
         } else {
           item.el.remove();
         }
       }
+
       items = nextItems;
       rafId = requestAnimationFrame(loopFruits);
     }
 
     startGameBtn.addEventListener("click", () => {
       stopGame();
+
       isPlaying = true;
       score = 0;
       timeLeft = 20;
+
       scoreEl.textContent = "0";
       gameTimeEl.textContent = "20";
+
       gameArea.innerHTML = "";
       setStartButtonHidden(true);
 
       spawnFruit();
-      spawnTimer = setInterval(spawnFruit, 620);
+
+      spawnTimer = setInterval(spawnFruit, 400);
       rafId = requestAnimationFrame(loopFruits);
 
       clockTimer = setInterval(() => {
         timeLeft -= 1;
+
         gameTimeEl.textContent = String(Math.max(0, timeLeft));
+
         if (timeLeft <= 0) {
           const finalScore = score;
+
           stopGame();
+
           gameArea.innerHTML = `
-              <div style="
+            <div style="
               height:100%;
               display:flex;
               flex-direction:column;
               align-items:center;
               justify-content:center;
               gap:0.75rem;
-             ">
+            ">
               <h3 style="color:#f4a261;font-size:1.4rem;">
                 بازی تموم شد! 🍉
               </h3>
@@ -549,56 +655,52 @@ document.addEventListener("DOMContentLoaded", () => {
                 <strong>${finalScore}</strong>
               </p>
 
-               <p style="color:#b7e4c7;font-size:0.95rem;">
-               برای بازی دوباره، دکمه شروع بازی رو بزنید.
-                </p>
-               </div>
-              `;
+              <p style="color:#b7e4c7;font-size:0.95rem;">
+                برای بازی دوباره، دکمه شروع بازی رو بزنید.
+              </p>
+            </div>
+          `;
         }
       }, 1000);
     });
   }
 
-  // ۵. گردونه شانس
-
-  // ترتیب موضوع‌ها مطابق رنگ‌های CSS:
-  // قرمز، سبز، بنفش، نارنجی
-
+  // ۷. گردونه شانس
   const prizes = [
-    // 🔴 قرمز: چالش
+    // قرمز: چالش
     [
-      "یک چیستان بگو!",
-      "یک سؤال جالب از جمع بپرس.",
-      "سه آرزوی خودت را بگو.",
-      "یک ضرب‌المثل بگو.",
-      "یک نفر را به حدس زدن دعوت کن.",
+      "یه سؤال بپرس که جوابش همه رو غافلگیر کنه!",
+      "یه معما بپرس",
+      "اگه می‌تونستی به خودت در ۵ سال پیش یه چیزی بگی، چی می‌گفتی؟",
+      "سه تا چیز بگو که بدون فکر انتخابشون می‌کنی.",
+      "یه حقیقت جالب درباره خودت بگو که کمتر کسی می‌دونه.",
     ],
 
-    // 🟢 سبز: یلدا
+    // سبز: حال‌وهوای یلدا
     [
-      "یک بیت شعر یلدایی بخوان.",
-      "از رسم‌های شب یلدا بگو.",
-      "یک خوراکی یلدایی نام ببر.",
-      "یک فال حافظ برای جمع بگیر.",
-      "از یکی از افراد جمع بخواه یک سؤال از تو بپرسد و جوابش را بده.",
+      "اگه قرار بود یلدا رو فقط با سه چیز جشن بگیری، چی انتخاب می‌کردی؟",
+      "یه بیت شعر بخون که به حال‌وهوای امشب بخوره.",
+      "یه رسم قدیمی یلدا رو تعریف کن.",
+      "یه فال حافظ برای جمع بگیر!",
+      "از یکی بخواه یه سؤال ازت بپرسه؛ جوابش رو صادقانه بده!",
     ],
 
-    // 🟣 بنفش: خاطره
+    // بنفش: خاطره‌بازی
     [
-      "خاطره‌ای از کودکی تعریف کن.",
-      "بهترین خاطره امسالت چیست؟",
-      "یک خاطره خنده‌دار تعریف کن.",
-      "از یک سفر خاطره‌انگیز بگو.",
-      "یک خاطره شیرین از یلدای قبل تعریف کن.",
+      "کدوم خاطره رو حاضری بارها و بارها تکرار کنی؟",
+      "از یه روز بگو که برخلاف انتظارت خیلی خوب تموم شد.",
+      "اولین خاطره‌ای که با شنیدن اسم یلدا یادت میاد چیه؟",
+      "خنده‌دارترین سوتی‌ای که دادی چی بوده؟",
+      "اگه می‌تونستی به یکی از روزهای گذشته برگردی، کدوم روز بود؟",
     ],
 
-    // 🟠 نارنجی: خنده
+    // نارنجی: بمب خنده
     [
-      "یک لطیفه تعریف کن.",
-      "یک صدای بامزه دربیاور.",
-      "یک اسم خنده‌دار برای جمع انتخاب کن.",
-      "یک خاطره خنده‌دار تعریف کن.",
-      "یک جمله بامزه بساز.",
+      "یه جمله معمولی رو طوری بگو انگار خبر خیلی مهمی داری!",
+      "یه خاطره تعریف کن که آخرش همه رو غافلگیر کنه!",
+      "اگه قرار بود مجری یه برنامه تلویزیونی باشی، چطور جمع رو معرفی می‌کردی؟",
+      "اگه یلدا یه رنگ دیگه داشت، چه رنگی براش انتخاب می‌کردی؟",
+      "اگه قرار بود برای یلدا یه اسم جدید بذاری، چی انتخاب می‌کردی؟",
     ],
   ];
 
@@ -607,19 +709,26 @@ document.addEventListener("DOMContentLoaded", () => {
   let isSpinning = false;
 
   const spinBtn = document.getElementById("spin-btn");
+  const wheelResult = document.getElementById("wheel-result");
+  const wheelResultText = document.getElementById("wheel-result-text");
+  const closeWheelResult = document.getElementById("close-wheel-result");
 
-  if (spinBtn) {
+  // بستن پنجره نتیجه
+  if (closeWheelResult && wheelResult) {
+    closeWheelResult.addEventListener("click", () => {
+      wheelResult.classList.remove("show");
+    });
+  }
+
+  // چرخاندن گردونه
+  if (spinBtn && wheelResult && wheelResultText) {
     spinBtn.addEventListener("click", () => {
       if (isSpinning) return;
 
       isSpinning = true;
       spinBtn.disabled = true;
 
-      const res = document.getElementById("wheel-result");
-
-      if (res) {
-        res.textContent = "در حال چرخش...";
-      }
+      wheelResult.classList.remove("show");
 
       playSound("spin");
 
@@ -635,10 +744,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const normalizedDeg = (360 - (currentRotation % 360) + 360) % 360;
 
       const segmentAngle = 360 / prizes.length;
-
       const idx = Math.floor(normalizedDeg / segmentAngle) % prizes.length;
 
-      // انتخاب جمله بدون تکرار تا تمام شدن جمله‌های همان موضوع
       let availablePrizes = prizes[idx].filter(
         (prize) => !usedPrizes[idx].includes(prize)
       );
@@ -654,9 +761,8 @@ document.addEventListener("DOMContentLoaded", () => {
       usedPrizes[idx].push(selectedPrize);
 
       setTimeout(() => {
-        if (res) {
-          res.textContent = selectedPrize;
-        }
+        wheelResultText.textContent = selectedPrize;
+        wheelResult.classList.add("show");
 
         isSpinning = false;
         spinBtn.disabled = false;
@@ -664,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // ۶. کارت تبریک
+  // ۸. کارت تبریک
   const updateCardBtn = document.getElementById("update-card-btn");
   const copyCardBtn = document.getElementById("copy-card-btn");
   const msgSelect = document.getElementById("card-message-select");
@@ -672,8 +778,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function applyCardUpdates() {
     const toVal =
       document.getElementById("recipient-name")?.value.trim() || "دوست عزیز";
+
     const fromVal =
       document.getElementById("sender-name")?.value.trim() || "همراه شما";
+
     const bodyVal = msgSelect?.value || "";
 
     const outTo = document.getElementById("out-to");
@@ -696,15 +804,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (copyCardBtn) {
     copyCardBtn.addEventListener("click", async () => {
       const toText = document.getElementById("out-to")?.textContent || "";
+
       const bodyText = document.getElementById("out-body")?.textContent || "";
+
       const fromText = document.getElementById("out-from")?.textContent || "";
+
       const statusEl = document.getElementById("copy-status");
 
       const fullText = `${toText}\n${bodyText}\n${fromText}`;
 
       try {
         await navigator.clipboard.writeText(fullText);
-        if (statusEl) statusEl.textContent = "متن کارت کپی شد 🍉";
+
+        if (statusEl) {
+          statusEl.textContent = "متن کارت کپی شد 🍉";
+        }
       } catch (_) {
         // خطای کپی
       }

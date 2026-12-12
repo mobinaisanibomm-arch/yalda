@@ -4,15 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>شب یلدا</title>
-    <link rel="icon" href="pomegranate (1).png" />
+
+    <link rel="icon" href="pazar-logo-yalda (3).svg" />
+
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <canvas id="bg-canvas"></canvas>
 
     <header class="hero">
+      <!-- <img src="yalda.svg" alt="شب یلدا" class="hero-image" /> -->
       <h1>یلدایتان مبارک</h1>
-      <p class="subtitle">بلندترین شب سال، آغاز روشنایی و دورهمی</p>
+      <a
+        href="https://pazarmall.com/fa"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="yalda-logo"
+      >
+      </a>
+
+      <p class="subtitle">
+        <a href="https://pazarmall.com/fa" target="_blank">پازارمال</a>
+        ، یلدایی سرشار از عشق و شادی برایتان آرزو می‌کند
+      </p>
 
       <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="countdown">
@@ -40,14 +54,6 @@
           <span>کارت تبریک</span>
         </button>
       </nav>
-
-      <!-- <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="countdown">شمارش معکوس</button>
-        <button class="tab-btn" data-tab="hafez">فال حافظ</button>
-        <button class="tab-btn" data-tab="game">بازی</button>
-        <button class="tab-btn" data-tab="wheel">گردونه شانس</button>
-        <button class="tab-btn" data-tab="card">کارت تبریک</button>
-      </nav> -->
     </header>
 
     <main class="container">
@@ -93,6 +99,7 @@
           <span>زمان باقی‌مانده: <strong id="game-time">20</strong>s</span>
           <button id="start-game-btn" class="primary-btn">شروع بازی</button>
         </div>
+        <p id="game-warning"></p>
         <div id="game-area" class="game-area"></div>
       </section>
 
@@ -102,14 +109,30 @@
         <div class="wheel-wrapper">
           <div class="pointer">▼</div>
           <div id="wheel-disc" class="wheel-disc">
-            <span class="wheel-label label-red">چالش ذهنی</span>
-            <span class="wheel-label label-green">حال‌وهوای یلدا</span>
-            <span class="wheel-label label-purple">خاطره‌بازی</span>
-            <span class="wheel-label label-orange">بمب خنده</span>
+            <span class="wheel-label label-red">
+              <span>چالش ذهنی</span>
+            </span>
+
+            <span class="wheel-label label-green">
+              <span>حال‌وهوای یلدا</span>
+            </span>
+
+            <span class="wheel-label label-purple">
+              <span>خاطره‌بازی</span>
+            </span>
+
+            <span class="wheel-label label-orange">
+              <span>بمب خنده</span>
+            </span>
           </div>
         </div>
         <button id="spin-btn" class="primary-btn">بچرخان!</button>
-        <p id="wheel-result" class="result-text"></p>
+        <div id="wheel-result" class="wheel-overlay">
+          <div class="wheel-result-card">
+            <p id="wheel-result-text"></p>
+            <button id="close-wheel-result" type="button">باشه!</button>
+          </div>
+        </div>
       </section>
 
       <!-- ۵. کارت تبریک -->

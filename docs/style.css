@@ -62,6 +62,18 @@ textarea {
   margin-bottom: 0.4rem;
 }
 
+.yalda-logo {
+  display: block;
+  width: 150px;
+  height: 150px;
+  margin: 15px auto;
+  background-image: url("./pazar-logo-yalda%20(3).svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+
 .subtitle {
   opacity: 0.85;
   margin-bottom: 1.5rem;
@@ -234,7 +246,7 @@ textarea {
 
 .game-area {
   position: relative;
-  height: 320px;
+  height: 450px;
   border-radius: 16px;
   background: rgba(0, 0, 0, 0.4);
   border: 1px dashed var(--gold);
@@ -284,7 +296,10 @@ textarea {
   animation: sparkPop 0.34s ease-out forwards;
 }
 
-/* گردونه */
+/* =========================
+   گردونه شانس
+========================= */
+
 .wheel-wrapper {
   position: relative;
   width: 240px;
@@ -303,10 +318,12 @@ textarea {
 }
 
 .wheel-disc {
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 50%;
   border: 5px solid var(--gold);
+  box-sizing: border-box;
   background: conic-gradient(
     var(--pomegranate) 0deg 90deg,
     var(--watermelon) 90deg 180deg,
@@ -314,10 +331,6 @@ textarea {
     #d97706 270deg 360deg
   );
   transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-}
-
-.wheel-disc {
-  position: relative;
 }
 
 .wheel-label {
@@ -328,7 +341,6 @@ textarea {
   align-items: center;
   justify-content: center;
   padding: 8px;
-
   box-sizing: border-box;
   color: #fff;
   font-family: inherit;
@@ -337,10 +349,7 @@ textarea {
   line-height: 1.8;
   letter-spacing: -0.3px;
   text-align: center;
-
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
-  -webkit-text-stroke: 0.25px rgba(255, 255, 255, 0.3);
-
+  /* text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); */
   pointer-events: none;
   z-index: 2;
 }
@@ -365,11 +374,121 @@ textarea {
   left: 0;
 }
 
-.result-text {
-  font-size: 1.15rem;
-  color: var(--gold);
-  margin-top: 0.5rem;
-  min-height: 1.6em;
+/* =========================
+   پنجره نتیجه گردونه
+========================= */
+
+#wheel {
+  position: relative;
+}
+
+.wheel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  box-sizing: border-box;
+  background: rgba(10, 3, 7, 0.86);
+  backdrop-filter: blur(9px);
+  border-radius: 20px;
+}
+
+.wheel-overlay.show {
+  display: flex;
+  animation: overlayFade 0.3s ease;
+}
+
+/* کارت نتیجه */
+
+.wheel-result-card {
+  width: 90%;
+  max-width: 340px;
+  padding: 28px 22px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #48101f, #200810);
+  border: 1px solid rgba(244, 162, 97, 0.8);
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55), 0 0 25px rgba(200, 29, 37, 0.2);
+  animation: resultPop 0.4s ease;
+}
+
+/* متن نتیجه */
+
+#wheel-result-text {
+  margin: 0;
+  padding: 8px;
+  color: #fff1dc;
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 2;
+}
+
+/* دکمه بستن */
+
+#close-wheel-result {
+  margin-top: 20px;
+  padding: 9px 35px;
+  background: linear-gradient(135deg, #f4a261, #e9b949);
+  color: #2b0912;
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+#close-wheel-result:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(244, 162, 97, 0.3);
+}
+
+/* انیمیشن‌ها */
+
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes resultPop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* نمایش در موبایل */
+
+@media (max-width: 480px) {
+  .wheel-wrapper {
+    width: 220px;
+    height: 220px;
+  }
+
+  .wheel-label {
+    font-size: 12px;
+  }
+
+  .wheel-result-card {
+    padding: 24px 16px;
+  }
+
+  #wheel-result-text {
+    font-size: 1.1rem;
+  }
 }
 
 /* کارت تبریک */
@@ -623,19 +742,23 @@ textarea {
   }
 
   #game .game-area {
-    height: 190px;
+    height: 380px;
     width: 100%;
   }
 
   /* بخش گردونه */
   #wheel {
-    padding: 10px 8px;
+    padding: 5px 8px 10px;
   }
 
   #wheel .wheel-wrapper {
-    width: 170px;
-    height: 170px;
-    margin: 8px auto;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 8px;
+  }
+
+  #wheel .pointer {
+    top: -12px;
   }
 
   #wheel .primary-btn {
@@ -645,7 +768,37 @@ textarea {
   #wheel .result-text {
     margin-top: 4px;
   }
+  /* کاهش فاصله بالای کادر گردونه */
+  #wheel {
+    margin-top: -25px;
+  }
 
+  @media (max-width: 480px) {
+    #wheel {
+      margin-top: -25px;
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+
+    #wheel h2 {
+      margin-bottom: 5px;
+    }
+
+    #wheel .wheel-wrapper {
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 5px;
+    }
+
+    #wheel #spin-btn {
+      margin: 5px 0;
+    }
+
+    #wheel .result-text {
+      margin: 0;
+      min-height: 0;
+    }
+  }
   /* کارت تبریک در موبایل: منو کنار دو دکمه آیکونی */
   .card-controls {
     flex-direction: column;
@@ -736,11 +889,16 @@ textarea {
 /* تنظیمات گوشی */
 @media (max-width: 600px) {
   .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
   }
 
+  .tabs .tab-btn {
+    width: calc((100% - 16px) / 3);
+    flex: 0 0 calc((100% - 16px) / 3);
+  }
   .tab-btn {
     width: 100%;
     padding: 9px 4px;
@@ -763,4 +921,16 @@ textarea {
     width: 16px;
     height: 16px;
   }
+}
+
+.subtitle a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: bold;
+  transition: color 0.25s ease;
+}
+
+.subtitle a:hover {
+  color: var(--watermelon);
+  text-decoration: underline;
 }
