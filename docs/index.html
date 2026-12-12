@@ -15,12 +15,39 @@
       <p class="subtitle">بلندترین شب سال، آغاز روشنایی و دورهمی</p>
 
       <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="countdown">
+          <img src="timer.png" alt="" class="tab-icon" />
+          <span>شمارش معکوس</span>
+        </button>
+
+        <button class="tab-btn" data-tab="hafez">
+          <img src="poetry.png" alt="" class="tab-icon" />
+          <span>فال حافظ</span>
+        </button>
+
+        <button class="tab-btn" data-tab="game">
+          <img src="console.png" alt="" class="tab-icon" />
+          <span>بازی</span>
+        </button>
+
+        <button class="tab-btn" data-tab="wheel">
+          <img src="fortune-wheel.png" alt="" class="tab-icon" />
+          <span>گردونه شانس</span>
+        </button>
+
+        <button class="tab-btn" data-tab="card">
+          <img src="party.png" alt="" class="tab-icon" />
+          <span>کارت تبریک</span>
+        </button>
+      </nav>
+
+      <!-- <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="countdown">شمارش معکوس</button>
         <button class="tab-btn" data-tab="hafez">فال حافظ</button>
         <button class="tab-btn" data-tab="game">بازی</button>
         <button class="tab-btn" data-tab="wheel">گردونه شانس</button>
         <button class="tab-btn" data-tab="card">کارت تبریک</button>
-      </nav>
+      </nav> -->
     </header>
 
     <main class="container">
@@ -74,7 +101,12 @@
         <h2>گردونه شانس دورهمی</h2>
         <div class="wheel-wrapper">
           <div class="pointer">▼</div>
-          <div id="wheel-disc" class="wheel-disc"></div>
+          <div id="wheel-disc" class="wheel-disc">
+            <span class="wheel-label label-red">چالش ذهنی</span>
+            <span class="wheel-label label-green">حال‌وهوای یلدا</span>
+            <span class="wheel-label label-purple">خاطره‌بازی</span>
+            <span class="wheel-label label-orange">بمب خنده</span>
+          </div>
         </div>
         <button id="spin-btn" class="primary-btn">بچرخان!</button>
         <p id="wheel-result" class="result-text"></p>

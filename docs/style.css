@@ -68,13 +68,40 @@ textarea {
 }
 
 /* نمایش منوی اصلی در سه ستون */
+/* حالت لپ‌تاپ */
 .tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
+  max-width: 900px;
+  margin: 25px auto;
+}
+
+.tabs button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* حالت گوشی و تبلت */
+@media (max-width: 600px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .tabs button {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    white-space: normal;
+    font-size: 12px;
+    padding: 10px 4px;
+  }
 }
 
 .tab-btn {
@@ -287,6 +314,55 @@ textarea {
     #d97706 270deg 360deg
   );
   transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+
+.wheel-disc {
+  position: relative;
+}
+
+.wheel-label {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+
+  box-sizing: border-box;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.8;
+  letter-spacing: -0.3px;
+  text-align: center;
+
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+  -webkit-text-stroke: 0.25px rgba(255, 255, 255, 0.3);
+
+  pointer-events: none;
+  z-index: 2;
+}
+
+.label-red {
+  top: 0;
+  right: 0;
+}
+
+.label-green {
+  bottom: 0;
+  right: 0;
+}
+
+.label-purple {
+  bottom: 0;
+  left: 0;
+}
+
+.label-orange {
+  top: 0;
+  left: 0;
 }
 
 .result-text {
@@ -622,5 +698,69 @@ textarea {
 
   .primary-btn {
     max-width: 100%;
+  }
+}
+
+/* آیکون‌های منوی اصلی */
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 950px;
+  margin: 25px auto;
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tab-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  flex-shrink: 0;
+}
+
+.tab-btn:hover .tab-icon {
+  transform: scale(1.15);
+}
+
+/* تنظیمات گوشی */
+@media (max-width: 600px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tab-btn {
+    width: 100%;
+    padding: 9px 4px;
+    font-size: 0.78rem;
+    white-space: normal;
+    gap: 5px;
+  }
+
+  .tab-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+/* سفید کردن آیکون‌های منو */
+.tab-icon {
+  filter: brightness(0) invert(1);
+}
+@media (max-width: 600px) {
+  .tab-icon {
+    width: 16px;
+    height: 16px;
   }
 }

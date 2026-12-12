@@ -560,24 +560,66 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ۵. گردونه شانس
+
+  // ترتیب موضوع‌ها مطابق رنگ‌های CSS:
+  // قرمز، سبز، بنفش، نارنجی
+
   const prizes = [
-    "فال حافظ برای جمع بخوان!",
-    "یک قاچ هندوانه یا انار شیرین نوش جان",
-    "یک خاطره قشنگ از شب‌های یلدا تعریف کن",
-    "یک بیت شعر یا چیستان یلدایی بگو",
+    // 🔴 قرمز: چالش
+    [
+      "یک چیستان بگو!",
+      "یک سؤال جالب از جمع بپرس.",
+      "سه آرزوی خودت را بگو.",
+      "یک ضرب‌المثل بگو.",
+      "یک نفر را به حدس زدن دعوت کن.",
+    ],
+
+    // 🟢 سبز: یلدا
+    [
+      "یک بیت شعر یلدایی بخوان.",
+      "از رسم‌های شب یلدا بگو.",
+      "یک خوراکی یلدایی نام ببر.",
+      "یک فال حافظ برای جمع بگیر.",
+      "از یکی از افراد جمع بخواه یک سؤال از تو بپرسد و جوابش را بده.",
+    ],
+
+    // 🟣 بنفش: خاطره
+    [
+      "خاطره‌ای از کودکی تعریف کن.",
+      "بهترین خاطره امسالت چیست؟",
+      "یک خاطره خنده‌دار تعریف کن.",
+      "از یک سفر خاطره‌انگیز بگو.",
+      "یک خاطره شیرین از یلدای قبل تعریف کن.",
+    ],
+
+    // 🟠 نارنجی: خنده
+    [
+      "یک لطیفه تعریف کن.",
+      "یک صدای بامزه دربیاور.",
+      "یک اسم خنده‌دار برای جمع انتخاب کن.",
+      "یک خاطره خنده‌دار تعریف کن.",
+      "یک جمله بامزه بساز.",
+    ],
   ];
+
+  let usedPrizes = prizes.map(() => []);
   let currentRotation = 0;
   let isSpinning = false;
 
   const spinBtn = document.getElementById("spin-btn");
+
   if (spinBtn) {
     spinBtn.addEventListener("click", () => {
       if (isSpinning) return;
+
       isSpinning = true;
       spinBtn.disabled = true;
 
       const res = document.getElementById("wheel-result");
-      if (res) res.textContent = "در حال چرخش...";
+
+      if (res) {
+        res.textContent = "در حال چرخش...";
+      }
 
       playSound("spin");
 
@@ -585,16 +627,37 @@ document.addEventListener("DOMContentLoaded", () => {
       currentRotation += 720 + extraDeg;
 
       const disc = document.getElementById("wheel-disc");
+
       if (disc) {
         disc.style.transform = `rotate(${currentRotation}deg)`;
       }
 
       const normalizedDeg = (360 - (currentRotation % 360) + 360) % 360;
+
       const segmentAngle = 360 / prizes.length;
+
       const idx = Math.floor(normalizedDeg / segmentAngle) % prizes.length;
 
+      // انتخاب جمله بدون تکرار تا تمام شدن جمله‌های همان موضوع
+      let availablePrizes = prizes[idx].filter(
+        (prize) => !usedPrizes[idx].includes(prize)
+      );
+
+      if (availablePrizes.length === 0) {
+        usedPrizes[idx] = [];
+        availablePrizes = [...prizes[idx]];
+      }
+
+      const selectedPrize =
+        availablePrizes[Math.floor(Math.random() * availablePrizes.length)];
+
+      usedPrizes[idx].push(selectedPrize);
+
       setTimeout(() => {
-        if (res) res.textContent = prizes[idx];
+        if (res) {
+          res.textContent = selectedPrize;
+        }
+
         isSpinning = false;
         spinBtn.disabled = false;
       }, 3200);
